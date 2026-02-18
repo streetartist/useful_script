@@ -39,8 +39,12 @@ install_wgcf() {
         info "wgcf 已安装，跳过"
         return
     fi
+    info "获取 wgcf 最新版本..."
+    local ver=$(curl -fsSL "https://api.github.com/repos/ViRb3/wgcf/releases/latest" | grep '"tag_name"' | sed -E 's/.*"v?([^"]+)".*/\1/')
+    [ -z "$ver" ] && error "获取 wgcf 版本失败"
+    info "wgcf 最新版本: ${ver}"
+    local url="https://github.com/ViRb3/wgcf/releases/download/v${ver}/wgcf_${ver}_linux_${ARCH}"
     info "下载 wgcf..."
-    local url="https://github.com/ViRb3/wgcf/releases/latest/download/wgcf_2.2.22_linux_${ARCH}"
     curl -fSL "$url" -o "${INSTALL_DIR}/wgcf" || error "下载 wgcf 失败"
     chmod +x "${INSTALL_DIR}/wgcf"
     info "wgcf 安装完成"
@@ -52,12 +56,16 @@ install_wireproxy() {
         info "wireproxy 已安装，跳过"
         return
     fi
+    info "获取 wireproxy 最新版本..."
+    local ver=$(curl -fsSL "https://api.github.com/repos/pufferffish/wireproxy/releases/latest" | grep '"tag_name"' | sed -E 's/.*"v?([^"]+)".*/\1/')
+    [ -z "$ver" ] && error "获取 wireproxy 版本失败"
+    info "wireproxy 最新版本: ${ver}"
+    local url="https://github.com/pufferffish/wireproxy/releases/download/v${ver}/wireproxy_linux_${ARCH}.tar.gz"
     info "下载 wireproxy..."
-    local url="https://github.com/pufferffish/wireproxy/releases/latest/download/wireproxy_linux_${ARCH}.tar.gz"
     local tmp=$(mktemp -d)
     curl -fSL "$url" -o "${tmp}/wireproxy.tar.gz" || error "下载 wireproxy 失败"
     tar xzf "${tmp}/wireproxy.tar.gz" -C "${tmp}"
-    mv "${tmp}/wireproxy" "${INSTALL_DIR}/wireproxy"
+    find "${tmp}" -name "wireproxy" -type f -exec mv {} "${INSTALL_DIR}/wireproxy" \;
     chmod +x "${INSTALL_DIR}/wireproxy"
     rm -rf "${tmp}"
     info "wireproxy 安装完成"
